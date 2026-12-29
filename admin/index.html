@@ -547,6 +547,34 @@ body,
 body * {
   font-family: "Poppins", Arial, sans-serif !important;
 }
+
+.admin-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live-preview-overlay{position:fixed;inset:0;z-index:10000}
+.live-preview-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(17,17,17,.42);cursor:pointer}
+.live-preview-drawer{position:absolute;top:16px;right:16px;bottom:16px;width:min(1040px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e5e5e5;border-radius:18px;box-shadow:0 22px 70px rgba(0,0,0,.22)}
+.live-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border-bottom:1px solid #e8e8e8;background:#fff}
+.live-preview-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
+.live-preview-heading strong{font-size:14px;color:#111}
+.live-preview-heading span{font-size:10px;color:#777}
+.live-preview-toolbar-actions{display:flex;align-items:center;gap:10px}
+.live-preview-device-switch{display:flex;gap:4px;padding:3px;border:1px solid #e5e5e5;border-radius:999px;background:#f5f5f3}
+.live-preview-device-switch button{border:0;border-radius:999px;background:transparent;padding:8px 13px;font-size:10px;font-weight:700;color:#555;cursor:pointer}
+.live-preview-device-switch button.active{background:#111;color:#fff}
+.live-preview-close{width:34px;height:34px;border:1px solid #e5e5e5;border-radius:50%;background:#fff;color:#333;font-size:22px;line-height:1;cursor:pointer}
+.live-preview-stage{flex:1;min-height:0;overflow:auto;background:#f0efeb;padding:14px}
+.live-preview-frame-shell{position:relative;margin:0 auto;overflow:hidden;background:#fff;box-shadow:0 5px 24px rgba(0,0,0,.12)}
+#customerLivePreviewFrame{display:block;border:0;background:#fff;transform-origin:top left}
+.live-preview-footer{padding:9px 16px;border-top:1px solid #e8e8e8;background:#fff;color:#777;font-size:10px;text-align:center}
+body.live-preview-open{overflow:hidden}
+@media(max-width:640px){
+  .admin-toolbar-actions{gap:6px}
+  .live-preview-drawer{inset:0;width:100%;border-radius:0}
+  .live-preview-toolbar{align-items:flex-start;padding:12px}
+  .live-preview-heading{max-width:42%}
+  .live-preview-toolbar-actions{gap:6px}
+  .live-preview-device-switch button{padding:8px 10px}
+  .live-preview-stage{padding:10px 6px}
+}
 </style>
 </head>
 <body>
@@ -567,7 +595,7 @@ body * {
     <p class="note">Admin accounts are created and authorised by the project owner. There is no public sign-up on this page.</p>
   </section>
   <section id="adminView" class="hidden">
-    <div class="top"><div><div class="eyebrow">Milk & Barley · Staff workspace</div><h1>Manage Menu</h1><div class="sub">Products, customer menu and website appearance.</div></div><button id="reloadBtn" class="btn light" type="button">Refresh products</button></div>
+    <div class="top"><div><div class="eyebrow">Milk & Barley · Staff workspace</div><h1>Manage Menu</h1><div class="sub">Products, customer menu and website appearance.</div></div><div class="admin-toolbar-actions"><button id="livePreviewOpenBtn" class="btn light" type="button">Live Preview</button><button id="reloadBtn" class="btn light" type="button">Refresh products</button></div></div>
     <div class="admin-tabs"><button id="menuTab" class="admin-tab active" type="button">Products</button><button id="websiteTab" class="admin-tab" type="button">Website Editor</button></div>
     <div id="menuManagementView" class="admin-section">
     <div class="layout">
@@ -758,8 +786,8 @@ body * {
           </form>
         </section>
         <section class="panel">
-          <h2>Live preview</h2>
-          <p class="sub">Preview the customer-facing Menu page and Download App section.</p>
+          <h2>Quick design snapshot</h2>
+          <p class="sub">A compact style check. Use the Live Preview button above to inspect the actual customer website in Desktop or Mobile view.</p>
           <div id="sitePreview" class="site-preview menu-page-preview">
             <div class="preview-nav"><img id="previewLogo" class="preview-logo" alt="Brand logo"><span class="preview-nav-note">MENU&nbsp;&nbsp; · &nbsp;&nbsp;DOWNLOAD APP</span></div>
             <div class="preview-menu">
@@ -807,6 +835,30 @@ body * {
       </div>
     </section>
 
+    <div id="livePreviewOverlay" class="live-preview-overlay hidden" aria-hidden="true">
+      <button id="livePreviewBackdrop" class="live-preview-backdrop" type="button" aria-label="Close live preview"></button>
+      <section class="live-preview-drawer" role="dialog" aria-modal="true" aria-labelledby="livePreviewTitle">
+        <div class="live-preview-toolbar">
+          <div class="live-preview-heading">
+            <strong id="livePreviewTitle">Live Website Preview</strong>
+            <span id="livePreviewStatus">Changes appear here before publishing.</span>
+          </div>
+          <div class="live-preview-toolbar-actions">
+            <div class="live-preview-device-switch" role="group" aria-label="Preview device">
+              <button id="livePreviewDesktopBtn" class="active" type="button" aria-pressed="true">Desktop</button>
+              <button id="livePreviewMobileBtn" type="button" aria-pressed="false">Mobile</button>
+            </div>
+            <button id="livePreviewCloseBtn" class="live-preview-close" type="button" aria-label="Close live preview">×</button>
+          </div>
+        </div>
+        <div id="livePreviewStage" class="live-preview-stage">
+          <div id="livePreviewFrameShell" class="live-preview-frame-shell">
+            <iframe id="customerLivePreviewFrame" title="Milk & Barley customer website live preview" loading="lazy"></iframe>
+          </div>
+        </div>
+        <div class="live-preview-footer">Preview only · Changes go live to customers after you save or publish.</div>
+      </section>
+    </div>
   </section>
 </main>
 <script type="module">
@@ -819,6 +871,159 @@ let currentUser = null;
 function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
 function money(v){return "RM "+Number(v||0).toFixed(2);}
 function message(text,isError){$("adminMessage").textContent=text||"";$("adminMessage").style.color=isError?"#a34b3e":"#502003";}
+
+let livePreviewMode="desktop";
+let livePreviewReady=false;
+let livePreviewSyncTimer=null;
+const livePreviewObjectUrls=new Map();
+
+function livePreviewFileUrl(inputId,fallback){
+  const input=$(inputId);
+  const file=input?.files?.[0]||null;
+  const cached=livePreviewObjectUrls.get(inputId);
+  if(!file){
+    if(cached){URL.revokeObjectURL(cached.url);livePreviewObjectUrls.delete(inputId);}
+    return fallback||null;
+  }
+  if(!cached||cached.file!==file){
+    if(cached)URL.revokeObjectURL(cached.url);
+    const url=URL.createObjectURL(file);
+    livePreviewObjectUrls.set(inputId,{file,url});
+    return url;
+  }
+  return cached.url;
+}
+function readWebsiteLivePreviewSettings(){
+  const settings={...websiteDefaults,...(websiteSettings||{}),...readWebsiteSettingsForm()};
+  settings.logo_url=livePreviewFileUrl("settingLogoImage",websiteSettings?.logo_url||null);
+  settings.marquee_logo_url=$("settingMarqueeLogoUseText").checked
+    ? null
+    : livePreviewFileUrl("settingMarqueeLogoImage",websiteSettings?.marquee_logo_url||null);
+  settings.app_download_image_url=$("settingAppDownloadVisualUseDefault").checked
+    ? null
+    : livePreviewFileUrl("settingAppDownloadVisual",websiteSettings?.app_download_image_url||null);
+  settings.app_store_button_image_url=$("settingAppStoreButtonUseDefault").checked
+    ? null
+    : livePreviewFileUrl("settingAppStoreButtonImage",websiteSettings?.app_store_button_image_url||null);
+  settings.google_play_button_image_url=$("settingGooglePlayButtonUseDefault").checked
+    ? null
+    : livePreviewFileUrl("settingGooglePlayButtonImage",websiteSettings?.google_play_button_image_url||null);
+  return settings;
+}
+function readProductLivePreviewItems(){
+  const editId=$("itemId").value;
+  const existing=items.find(item=>String(item.id)===String(editId));
+  const name=$("itemName").value.trim();
+  const desktopFile=$("itemDesktopImage").files[0];
+  const mobileFile=$("itemMobileImage").files[0];
+  const hasDraft=!!(editId||name||$("itemCategory").value||$("itemPrice").value||$("itemDescription").value.trim()||desktopFile||mobileFile);
+  let draft=null;
+  if(hasDraft){
+    const desktopFallback=$("currentDesktopImage").value||existing?.desktop_image_url||existing?.image_url||$("currentImage").value||null;
+    const mobileFallback=$("currentMobileImage").value||existing?.mobile_image_url||desktopFallback;
+    const desktop_image_url=livePreviewFileUrl("itemDesktopImage",desktopFallback);
+    const mobile_image_url=livePreviewFileUrl("itemMobileImage",mobileFallback||desktop_image_url);
+    const availability_status=$("itemStatus").value||"available";
+    draft={
+      ...(existing||{}),
+      id:editId||"admin-live-preview-draft",
+      name,
+      category:$("itemCategory").value,
+      price:Number($("itemPrice").value||0),
+      description:$("itemDescription").value.trim(),
+      image_url:existing?.image_url||desktop_image_url||mobile_image_url||null,
+      desktop_image_url,
+      mobile_image_url,
+      available:availability_status!=="hidden",
+      availability_status,
+      seasonal_start_date:$("itemSeasonalStart").value||null,
+      seasonal_end_date:$("itemSeasonalEnd").value||null,
+      is_bestseller:$("itemBestseller").checked,
+      is_must_try:$("itemMustTry").checked,
+      is_new_arrival:$("itemNewArrival").checked,
+      sort_order:existing?.sort_order??(items.reduce((max,item)=>Math.max(max,Number(item.sort_order)||0),0)+10)
+    };
+  }else{
+    livePreviewFileUrl("itemDesktopImage",null);
+    livePreviewFileUrl("itemMobileImage",null);
+  }
+  const visible=items.filter(item=>String(item.id)!==String(editId)&&getProductStatus(item)!=="hidden"&&item.available!==false);
+  if(draft&&getProductStatus(draft)!=="hidden"&&draft.available!==false){
+    if(existing){
+      const originalIndex=items.findIndex(item=>String(item.id)===String(editId));
+      const before=items.slice(0,originalIndex).filter(item=>String(item.id)!==String(editId)&&getProductStatus(item)!=="hidden"&&item.available!==false);
+      const after=items.slice(originalIndex+1).filter(item=>getProductStatus(item)!=="hidden"&&item.available!==false);
+      return [...before,draft,...after];
+    }
+    visible.push(draft);
+  }
+  return visible;
+}
+function postLivePreviewUpdate(){
+  const frame=$("customerLivePreviewFrame");
+  if(!livePreviewReady||!frame?.contentWindow)return;
+  const websiteOpen=!$("websiteSettingsView").classList.contains("hidden");
+  const payload={
+    type:"MB_ADMIN_PREVIEW_UPDATE",
+    products:websiteOpen?items.filter(item=>getProductStatus(item)!=="hidden"&&item.available!==false):readProductLivePreviewItems(),
+    settings:readWebsiteLivePreviewSettings()
+  };
+  frame.contentWindow.postMessage(payload,window.location.origin);
+  $("livePreviewStatus").textContent=websiteOpen
+    ?"Website Editor changes are previewing. Nothing is published yet."
+    :"Product form changes are previewing. Nothing is saved yet.";
+}
+function queueLivePreviewSync(){
+  if($("livePreviewOverlay")?.classList.contains("hidden"))return;
+  if(livePreviewSyncTimer)clearTimeout(livePreviewSyncTimer);
+  livePreviewSyncTimer=setTimeout(postLivePreviewUpdate,100);
+}
+function fitLivePreviewFrame(){
+  const stage=$("livePreviewStage"),shell=$("livePreviewFrameShell"),frame=$("customerLivePreviewFrame");
+  if(!stage||!shell||!frame)return;
+  const baseWidth=livePreviewMode==="mobile"?390:1280;
+  const baseHeight=livePreviewMode==="mobile"?3000:2200;
+  const available=Math.max(280,stage.clientWidth-20);
+  const scale=Math.min(1,available/baseWidth);
+  shell.style.width=(baseWidth*scale)+"px";
+  shell.style.height=(baseHeight*scale)+"px";
+  frame.style.width=baseWidth+"px";
+  frame.style.height=baseHeight+"px";
+  frame.style.transform="scale("+scale+")";
+}
+function setLivePreviewMode(mode){
+  livePreviewMode=mode==="mobile"?"mobile":"desktop";
+  $("livePreviewDesktopBtn").classList.toggle("active",livePreviewMode==="desktop");
+  $("livePreviewDesktopBtn").setAttribute("aria-pressed",livePreviewMode==="desktop"?"true":"false");
+  $("livePreviewMobileBtn").classList.toggle("active",livePreviewMode==="mobile");
+  $("livePreviewMobileBtn").setAttribute("aria-pressed",livePreviewMode==="mobile"?"true":"false");
+  fitLivePreviewFrame();
+}
+function openLivePreview(){
+  $("livePreviewOverlay").classList.remove("hidden");
+  $("livePreviewOverlay").setAttribute("aria-hidden","false");
+  document.body.classList.add("live-preview-open");
+  if(!$("customerLivePreviewFrame").getAttribute("src")){
+    $("customerLivePreviewFrame").src="../menu/?adminPreview=1";
+    $("livePreviewStatus").textContent="Loading the customer website preview...";
+  }else{
+    queueLivePreviewSync();
+  }
+  setLivePreviewMode(livePreviewMode);
+}
+function closeLivePreview(){
+  $("livePreviewOverlay").classList.add("hidden");
+  $("livePreviewOverlay").setAttribute("aria-hidden","true");
+  document.body.classList.remove("live-preview-open");
+}
+window.addEventListener("message",event=>{
+  if(event.origin!==window.location.origin||event.source!==$("customerLivePreviewFrame")?.contentWindow)return;
+  if(event.data?.type==="MB_ADMIN_PREVIEW_READY"){
+    livePreviewReady=true;
+    $("livePreviewStatus").textContent="Connected. Unsaved changes will update here automatically.";
+    postLivePreviewUpdate();
+  }
+});
 function loginMessage(text,isError){$("loginMessage").textContent=text||"";$("loginMessage").style.color=isError?"#a34b3e":"#502003";}
 function showAdmin(show){$("loginView").classList.toggle("hidden",show);$("adminView").classList.toggle("hidden",!show);$("signOutBtn").classList.toggle("hidden",!show);}
 async function verifyAdmin(user){
@@ -863,7 +1068,7 @@ async function loadItems(){
   $("itemCategory").innerHTML='<option value="" disabled>Select a category</option>'
     + fixedCategories.map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join("")
     + extraCategories.map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join("");
-  renderItems();message("",false);
+  renderItems();message("",false);queueLivePreviewSync();
 }
 function getProductStatus(item){
   return item.availability_status || (item.available===false?"hidden":"available");
@@ -990,7 +1195,7 @@ function clearForm(){
   $("menuForm").reset();$("itemId").value="";$("currentImage").value="";$("currentDesktopImage").value="";$("currentMobileImage").value="";
   $("itemStatus").value="available";$("itemSeasonalStart").value="";$("itemSeasonalEnd").value="";
   $("itemBestseller").checked=false;$("itemMustTry").checked=false;$("itemNewArrival").checked=false;
-  $("formTitle").textContent="Add a menu item";$("saveBtn").textContent="Save menu item";message("",false);
+  $("formTitle").textContent="Add a menu item";$("saveBtn").textContent="Save menu item";message("",false);queueLivePreviewSync();
 }
 $("cancelBtn").addEventListener("click",clearForm);
 function editItem(id){
@@ -1006,7 +1211,7 @@ function editItem(id){
   $("itemSeasonalEnd").value=item.seasonal_end_date||"";
   $("itemBestseller").checked=!!item.is_bestseller;$("itemMustTry").checked=!!item.is_must_try;$("itemNewArrival").checked=!!item.is_new_arrival;
   $("formTitle").textContent="Edit menu item";$("saveBtn").textContent="Update menu item";
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});queueLivePreviewSync();
 }
 async function uploadImage(file,currentUrl){
   if(!file)return currentUrl||null;
@@ -1512,6 +1717,7 @@ function updateWebsitePreview(){
   $("settingLogoWidthValue").textContent=s.logo_width+" px";
   $("settingButtonRadiusValue").textContent=s.button_radius;
   syncThemePresetSelection();
+  queueLivePreviewSync();
 }
 async function loadWebsiteSettings(){
   settingsMessage("Loading website settings...",false);
@@ -1598,11 +1804,15 @@ function showAdminSection(section){
   $("menuTab").classList.toggle("active",!website);
   $("websiteTab").classList.toggle("active",website);
   if(website&&!websiteSettings)loadWebsiteSettings();
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});queueLivePreviewSync();
 }
 $("menuTab").addEventListener("click",()=>showAdminSection("menu"));
 $("websiteTab").addEventListener("click",()=>showAdminSection("website"));
 $("websiteSettingsForm").addEventListener("submit",saveWebsiteSettings);
+$("websiteSettingsForm").addEventListener("input",queueLivePreviewSync);
+$("websiteSettingsForm").addEventListener("change",queueLivePreviewSync);
+$("menuForm").addEventListener("input",queueLivePreviewSync);
+$("menuForm").addEventListener("change",queueLivePreviewSync);
 $("settingAppDownloadVisual").addEventListener("change",()=>{
   const file=$("settingAppDownloadVisual").files[0];
   if(!file){
@@ -1703,6 +1913,13 @@ $("resetWebsitePreviewBtn").addEventListener("click",()=>{
   settingsMessage("Changes undone. The last published settings have been restored.",false);
 });
 
+$("livePreviewOpenBtn").addEventListener("click",openLivePreview);
+$("livePreviewCloseBtn").addEventListener("click",closeLivePreview);
+$("livePreviewBackdrop").addEventListener("click",closeLivePreview);
+$("livePreviewDesktopBtn").addEventListener("click",()=>setLivePreviewMode("desktop"));
+$("livePreviewMobileBtn").addEventListener("click",()=>setLivePreviewMode("mobile"));
+window.addEventListener("resize",fitLivePreviewFrame);
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("livePreviewOverlay").classList.contains("hidden"))closeLivePreview();});
 $("reloadBtn").addEventListener("click",loadItems);
 const {data:{session}}=await supabase.auth.getSession();
 if(session)await acceptSession(session);

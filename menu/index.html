@@ -4315,6 +4315,58 @@ async function loadMenu() {
     clearTimeout(requestTimer);
   }
 }
+
+const adminPreviewMode=new URLSearchParams(window.location.search).get("adminPreview")==="1"&&window.parent!==window;
+function applyAdminPreview(payload){
+  if(!adminPreviewMode||!payload)return;
+  const s={...websiteDefaults,...(payload.settings||{})};
+  websiteSettings=s;
+  renderCustomerTestimonials(s.customer_testimonials);
+  const root=document.documentElement;
+  root.style.setProperty("--cream",s.color_background);
+  root.style.setProperty("--white",s.color_surface);
+  root.style.setProperty("--brown",s.color_primary);
+  root.style.setProperty("--barley",s.color_secondary);
+  root.style.setProperty("--gold",s.color_accent);
+  root.style.setProperty("--ink",s.color_text);
+  root.style.setProperty("--muted",s.color_muted);
+  root.style.setProperty("--heading-font",s.font_family);
+  root.style.setProperty("--logo-width",Number(s.logo_width||138)+"px");
+  root.style.setProperty("--button-radius",Number(s.button_radius??999)+"px");
+  if(s.logo_url)$("customerLogo").src=s.logo_url;
+  $("footerLogo").src=$("customerLogo").src;
+  applyMarqueeLogo(s.marquee_logo_url||null);
+  const setImage=(imageId,url)=>{const image=$(imageId);if(!image)return;if(url){image.src=url;image.classList.remove("hidden");}else{image.removeAttribute("src");image.classList.add("hidden");}};
+  const setButtonImage=(buttonId,imageId,url)=>{const button=$(buttonId),image=$(imageId);if(!button||!image)return;setImage(imageId,url);button.classList.toggle("has-custom-image",!!url);};
+  setButtonImage("appStoreDownloadButton","appStoreButtonImage",s.app_store_button_image_url);
+  setButtonImage("googlePlayDownloadButton","googlePlayButtonImage",s.google_play_button_image_url);
+  const appVisual=$("downloadAppVisual");
+  setImage("appDownloadVisualImage",s.app_download_image_url);
+  if(appVisual)appVisual.classList.toggle("has-custom-image",!!s.app_download_image_url);
+  $("menuEyebrow").textContent=s.menu_eyebrow||"";
+  $("menuTitle").textContent=s.menu_title||"";
+  $("menuSubtitle").textContent=s.menu_subtitle||"";
+  $("footerBrand").textContent=String(s.brand_name||"Milk & Barley");
+  $("footerText").textContent=String(s.footer_text||"");
+  if(Array.isArray(payload.products)){
+    const today=malaysiaToday();
+    allItems=payload.products.filter(item=>item&&item.available!==false&&(item.availability_status||"available")!=="hidden"&&isWithinSeasonWindow(item,today));
+    activeCategory="All";
+    expandedCollections.clear();
+    $("searchInput").value="";
+    renderAppDownloadSection();
+    renderCategories();
+    renderMustTryProducts();
+    renderTartShowcase();
+    renderBestsellers();
+    renderItems();
+  }
+}
+window.addEventListener("message",event=>{
+  if(!adminPreviewMode||event.origin!==window.location.origin||event.source!==window.parent||event.data?.type!=="MB_ADMIN_PREVIEW_UPDATE")return;
+  applyAdminPreview(event.data);
+});
+
 const menuToggle = $("menuToggle");
 const mainNav = $("primaryNav");
 function setMobileMenuOpen(open) {
@@ -4380,8 +4432,9 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden)stopTartShowcaseAuto();
   else startTartShowcaseAuto();
 });
-loadWebsiteSettings();
-loadMenu();
+Promise.all([loadWebsiteSettings(),loadMenu()]).then(()=>{
+  if(adminPreviewMode&&window.parent!==window)window.parent.postMessage({type:"MB_ADMIN_PREVIEW_READY"},window.location.origin);
+});
 </script>
 </body>
 </html>
