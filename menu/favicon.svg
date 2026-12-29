@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#e0d5c1"/>
-  <path d="M23 17c-3-4-1-9 3-10 3-1 5 1 6 4 2-4 7-5 10-2 3 3 2 7-1 10l-7 5-11-7z" fill="#171512"/>
-  <text x="32" y="54" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="45" font-weight="700" font-style="italic" fill="#171512">&amp;</text>
+  <rect width="64" height="64" rx="15" fill="#f5f5f3"/>
+  <path d="M12 17c7-3 13-2 20 1M16 11c2 4 3 8 3 12m-3-7 5-4m-3 8 6-4m-9 0-4-5m7 11 6-3" fill="none" stroke="#191310" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 17c5 0 9 2 12 5" fill="none" stroke="#191310" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="32" y="47" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="21" font-weight="800" letter-spacing="-1.4" fill="#191310">M&amp;B</text>
+  <path d="M15 53h34" stroke="#d8d5ce" stroke-width="2" stroke-linecap="round"/>
 </svg>
