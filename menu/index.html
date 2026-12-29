@@ -3294,6 +3294,21 @@ body.menu-download-only .category-collection-grid .product-copy>.product-new-arr
   }
 }
 
+
+/* Responsive product image source only. Existing mobile and desktop card layouts stay unchanged. */
+body.menu-download-only .responsive-product-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+body.menu-download-only .musttry-image-wrap > .responsive-product-picture,
+body.menu-download-only .tart-showcase-image-wrap > .responsive-product-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="https://milk-barley.github.io/milk-barley-menu/menu/favicon.svg?v=2">
 <link rel="shortcut icon" type="image/svg+xml" href="https://milk-barley.github.io/milk-barley-menu/menu/favicon.svg?v=2">
@@ -3582,9 +3597,7 @@ function renderTartShowcase(){
   track.innerHTML=featured.map(item=>
     '<article class="tart-showcase-card">'+
       '<div class="tart-showcase-image-wrap">'+
-        (item.image_url
-          ? '<img class="tart-showcase-image" loading="lazy" src="'+escapeHtml(item.image_url)+'" alt="'+escapeHtml(item.name)+'">'
-          : '<div class="tart-showcase-placeholder">M&amp;B</div>')+
+        (responsiveProductImage(item,"tart-showcase-image") || '<div class="tart-showcase-placeholder">M&amp;B</div>')+
       '</div>'+
       '<h3 class="tart-showcase-name">'+escapeHtml(item.name)+'</h3>'+
     '</article>'
@@ -4055,6 +4068,19 @@ function renderCategories() {
     renderItems();
   }));
 }
+function responsiveProductImage(item,imageClass="") {
+  const desktopUrl=item.desktop_image_url||item.image_url||item.mobile_image_url||"";
+  const mobileUrl=item.mobile_image_url||desktopUrl;
+  const defaultUrl=desktopUrl||mobileUrl;
+  if(!defaultUrl)return "";
+  const classAttribute=imageClass?' class="'+imageClass+'"':"";
+  const mobileSource=mobileUrl&&mobileUrl!==defaultUrl
+    ? '<source media="(max-width: 900px)" srcset="'+escapeHtml(mobileUrl)+'">'
+    : "";
+  return '<picture class="responsive-product-picture">'+mobileSource+
+    '<img'+classAttribute+' loading="lazy" src="'+escapeHtml(defaultUrl)+'" alt="'+escapeHtml(item.name)+'">'+
+    '</picture>';
+}
 function productCard(item, showBestsellerBadge=false, itemNumber=1) {
   const portraitCategory = ["milk menu","cheese crunch"].includes(String(item.category || "").trim().toLowerCase());
   const soldOut=isProductSoldOut(item);
@@ -4065,7 +4091,7 @@ function productCard(item, showBestsellerBadge=false, itemNumber=1) {
   return '<article class="card menu-card' + (showFavouriteBadge ? ' has-bestseller-badge' : '') + '">' +
     '<div class="' + imageClass + '">' +
     (soldOut ? '<span class="product-soldout-badge">SOLD OUT</span>' : '') +
-    (item.image_url ? '<img loading="lazy" src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '">' : '<div class="product-placeholder">M&B</div>') +
+    (responsiveProductImage(item) || '<div class="product-placeholder">M&B</div>') +
     '</div>' +
     '<div class="product-copy">' +
     '<div class="product-title-row"><h3 class="product-name">' + escapeHtml(item.name) + '</h3></div>' +
@@ -4128,9 +4154,7 @@ function renderMustTryProducts() {
   track.innerHTML = featured.map(item =>
     '<article class="musttry-card">' +
       '<div class="musttry-image-wrap">' +
-        (item.image_url
-          ? '<img class="musttry-image" loading="lazy" src="' + escapeHtml(item.image_url) + '" alt="' + escapeHtml(item.name) + '">' 
-          : '<div class="musttry-placeholder">M&B</div>') +
+        (responsiveProductImage(item,"musttry-image") || '<div class="musttry-placeholder">M&B</div>') +
       '</div>' +
       '<h3 class="musttry-name">' + escapeHtml(item.name) + '</h3>' +
     '</article>'
