@@ -1804,7 +1804,7 @@ function showAdminSection(section){
   $("menuTab").classList.toggle("active",!website);
   $("websiteTab").classList.toggle("active",website);
   if(website&&!websiteSettings)loadWebsiteSettings();
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});queueLivePreviewSync();
 }
 $("menuTab").addEventListener("click",()=>showAdminSection("menu"));
 $("websiteTab").addEventListener("click",()=>showAdminSection("website"));
