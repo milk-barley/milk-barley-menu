@@ -882,7 +882,7 @@ function renderItems(){
     const soldOutLabel=status==="sold_out"?"Mark available":"Sold Out";
     return '<div class="item" data-id="'+esc(item.id)+'">'+
       '<button class="drag-handle" data-drag-handle type="button" aria-label="Drag '+esc(item.name)+' to reorder" title="Drag to reorder"><span class="drag-grip" aria-hidden="true">⠿</span><span class="order-number">'+String(index+1).padStart(2,"0")+'</span></button>'+
-      '<div class="thumb">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="">':'M&B')+'</div>'+
+      '<div class="thumb">'+(item.desktop_image_url||item.image_url||item.mobile_image_url?'<img src="'+esc(item.desktop_image_url||item.image_url||item.mobile_image_url)+'" alt="">':'M&B')+'</div>'+
       '<div class="item-info"><strong>'+esc(item.name)+(item.is_bestseller?' <span class="admin-best-tag">BESTSELLER</span>':'')+(item.is_must_try?' <span class="admin-musttry-tag">TART SLIDER</span>':'')+(item.is_new_arrival?' <span class="admin-new-tag">NEW ARRIVAL</span>':'')+'</strong>'+
       '<span>'+esc(item.category)+' · '+money(item.price)+'</span>'+
       '<span class="product-state-tag '+statusClass+'">'+statusLabel+'</span>'+
