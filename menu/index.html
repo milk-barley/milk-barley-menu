@@ -3379,7 +3379,7 @@ body.menu-download-only * {
     </label>
   </div>
   <div id="categoryFilters" class="categories" aria-label="Menu categories"></div>
-  <div id="productGrid" class="grid"><div class="state">Loading our menu...</div></div>
+  <div id="productGrid" class="grid"></div>
 </main>
 <section id="tartShowcaseSection" class="tart-showcase-section hidden" aria-label="Featured Milk & Barley tarts">
   <div class="tart-showcase-inner">
@@ -4284,7 +4284,7 @@ function renderAppDownloadSection() {
 
 async function loadMenu() {
   const grid = $("productGrid");
-  grid.innerHTML = '<div class="state" style="grid-column:1/-1">Loading our menu...</div>';
+  grid.replaceChildren();
   let requestTimer;
   try {
     const controller = new AbortController();
