@@ -17,9 +17,10 @@
 .brand-logo{display:block;width:min(var(--logo-width),76px);height:auto;max-height:66px;object-fit:contain;flex:0 0 auto}
 .brand-home-link{display:flex;align-items:center;flex:0 0 auto;text-decoration:none}.brand-home-link:focus-visible{outline:2px solid var(--brown);outline-offset:5px;border-radius:6px}
 .primary-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,2.6vw,42px);flex:1;min-width:0}
-.primary-nav a{position:relative;display:inline-flex;align-items:center;padding:10px 0;color:#171512;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.055em;white-space:nowrap;transition:opacity .18s ease}
+.primary-nav a{position:relative;display:inline-flex;align-items:center;padding:10px 0;color:#171512;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.055em;white-space:nowrap;transition:color .18s ease,opacity .18s ease}
 .primary-nav a:after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
-.primary-nav a:hover{opacity:.65}.primary-nav a:hover:after,.primary-nav a:focus-visible:after{transform:scaleX(1)}
+.primary-nav a:hover,.primary-nav a:focus-visible,.primary-nav a:active,.primary-nav a.is-selected{color:#c9ad80;opacity:1}
+.primary-nav a:hover:after,.primary-nav a:focus-visible:after,.primary-nav a:active:after,.primary-nav a.is-selected:after{transform:scaleX(1)}
 .social-links{display:flex;align-items:center;gap:12px;flex:0 0 auto}
 .social-link{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#eeeeec;color:#151515;text-decoration:none;transition:transform .18s ease,background .18s ease}
 .social-link:hover{transform:translateY(-2px);background:#e2e2df}
@@ -4385,7 +4386,11 @@ menuToggle.addEventListener("click", () => {
   setMobileMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
 });
 mainNav.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => setMobileMenuOpen(false));
+  link.addEventListener("click", () => {
+    mainNav.querySelectorAll("a").forEach(item => item.classList.remove("is-selected"));
+    link.classList.add("is-selected");
+    setMobileMenuOpen(false);
+  });
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") setMobileMenuOpen(false);
